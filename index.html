@@ -5,27 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="포토모자이크" />
   <meta name="theme-color" content="#ffffff" />
   <title>64×64 실시간 포토 모자이크</title>
-  <!-- 아이폰(iOS) 홈 화면 아이콘 & 앱 이름 -->
-<link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-<meta name="apple-mobile-web-app-title" content="포토모자이크" />
-
-<!-- 안드로이드 & 브라우저 파비콘 / 매니페스트 -->
-<link rel="icon" type="image/png" href="icon.png" />
-<link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --bg: #ffffff;
       --surface: #fffbfc;
-      --surface-border: #fdf2f8;
-      --text-primary: #374151;
-      --text-secondary: #8b95a5;
-      --pink-primary: #f9a8d4;
-      --pink-soft: #fce7f3;
-      --pink-tint: #fff5f9;
-      --pink-deep: #e879a9;
-      --danger: #f43f5e;
+      --surface-border: #fce7f0;
+      --text-primary: #1e2430;
+      --text-secondary: #7b8494;
+      /* 로고 컬러 팔레트 (#e93461 마젠타 핑크 + #56adf0 스카이 블루 + #6a287e 겹침 퍼플) */
+      --brand-pink: #e93461;
+      --brand-pink-soft: #fde8ef;
+      --brand-pink-tint: #fff4f8;
+      --brand-blue: #56adf0;
+      --brand-blue-soft: #e3f3fe;
+      --brand-purple: #6a287e;
       --radius: 20px;
     }
 
@@ -58,20 +57,45 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 4px 0;
+      padding: 8px 2px 0;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid var(--brand-pink-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(233, 52, 97, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-logo img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
     }
 
     .title-group h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: #1f2937;
+      color: #161b26;
     }
 
     .title-group p {
       margin: 2px 0 0;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
     }
 
@@ -81,37 +105,34 @@
       gap: 6px;
       padding: 6px 11px;
       border-radius: 999px;
-      background: var(--pink-tint);
-      border: 1px solid var(--pink-soft);
+      background: var(--brand-blue-soft);
+      border: 1px solid #cde8fc;
       font-size: 11px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: #2b7cb8;
+      white-space: nowrap;
     }
 
     .status-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #cbd5e1;
+      background: #94a3b8;
       transition: background 0.3s;
     }
 
     .status-badge.online .status-dot {
-      background: var(--pink-primary);
-      box-shadow: 0 0 8px rgba(249, 168, 212, 0.75);
-    }
-
-    .status-badge.online {
-      color: var(--pink-deep);
+      background: var(--brand-blue);
+      box-shadow: 0 0 8px rgba(86, 173, 240, 0.75);
     }
 
     /* 카드 공통 */
     .card {
       background: var(--surface);
-      border: 1.5px solid var(--pink-soft);
+      border: 1.5px solid var(--brand-pink-soft);
       border-radius: var(--radius);
       padding: 16px;
-      box-shadow: 0 10px 28px rgba(249, 168, 212, 0.08);
+      box-shadow: 0 10px 28px rgba(233, 52, 97, 0.06);
     }
 
     /* 모자이크 캔버스 뷰어 */
@@ -122,7 +143,7 @@
       background: #ffffff;
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid var(--pink-soft);
+      border: 1px solid var(--brand-pink-soft);
     }
 
     .canvas-wrapper img {
@@ -144,8 +165,8 @@
     .icon-btn {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
-      color: var(--pink-deep);
-      border: 1px solid var(--pink-soft);
+      color: var(--brand-pink);
+      border: 1px solid var(--brand-pink-soft);
       border-radius: 10px;
       padding: 7px 11px;
       font-size: 12px;
@@ -154,7 +175,12 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 2px 8px rgba(249, 168, 212, 0.14);
+      box-shadow: 0 2px 8px rgba(233, 52, 97, 0.1);
+    }
+
+    .icon-btn.blue-accent {
+      color: #2b7cb8;
+      border-color: #cde8fc;
     }
 
     .icon-btn:active {
@@ -173,7 +199,7 @@
     .stats-main {
       font-size: 15px;
       font-weight: 700;
-      color: var(--pink-deep);
+      color: var(--brand-pink);
     }
 
     .stats-sub {
@@ -184,8 +210,8 @@
     .progress-track {
       width: 100%;
       height: 10px;
-      background: var(--pink-tint);
-      border: 1px solid var(--pink-soft);
+      background: var(--brand-pink-tint);
+      border: 1px solid var(--brand-pink-soft);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -193,7 +219,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #fce7f3, #f9a8d4);
+      background: linear-gradient(90deg, var(--brand-pink) 0%, var(--brand-purple) 62%, var(--brand-blue) 100%);
       border-radius: 999px;
       transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -230,10 +256,9 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #fbcfe8, #f9a8d4);
+      background: linear-gradient(135deg, #f2527a 0%, var(--brand-pink) 100%);
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(219, 39, 119, 0.18);
-      box-shadow: 0 6px 18px rgba(249, 168, 212, 0.3);
+      box-shadow: 0 6px 18px rgba(233, 52, 97, 0.24);
     }
 
     .secondary-row {
@@ -243,17 +268,17 @@
     }
 
     .btn-secondary {
-      background: var(--pink-tint);
-      color: var(--pink-deep);
-      border: 1px solid var(--pink-soft);
+      background: var(--brand-blue-soft);
+      color: #246fa6;
+      border: 1px solid #cde8fc;
       font-size: 13px;
       padding: 13px 12px;
     }
 
     .btn-danger {
-      background: #fff5f7;
-      color: var(--danger);
-      border: 1px solid #ffe4e8;
+      background: var(--brand-pink-tint);
+      color: var(--brand-pink);
+      border: 1px solid var(--brand-pink-soft);
       font-size: 13px;
       padding: 13px 12px;
     }
@@ -265,16 +290,16 @@
       justify-content: space-between;
       padding: 10px 14px;
       background: #ffffff;
-      border: 1px solid var(--pink-soft);
+      border: 1px solid var(--brand-pink-soft);
       border-radius: 12px;
       font-size: 13px;
       color: var(--text-secondary);
     }
 
     .setting-row select {
-      background: var(--pink-tint);
-      color: var(--pink-deep);
-      border: 1px solid var(--pink-soft);
+      background: var(--brand-pink-tint);
+      color: var(--brand-pink);
+      border: 1px solid var(--brand-pink-soft);
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 13px;
@@ -290,14 +315,14 @@
     .loading-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(4px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      color: var(--pink-deep);
+      color: var(--brand-pink);
       font-size: 13px;
       font-weight: 600;
     }
@@ -309,8 +334,9 @@
     .spinner {
       width: 28px;
       height: 28px;
-      border: 3px solid var(--pink-soft);
-      border-top-color: var(--pink-primary);
+      border: 3px solid var(--brand-blue-soft);
+      border-top-color: var(--brand-pink);
+      border-right-color: var(--brand-blue);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -326,13 +352,13 @@
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #ffffff;
-      border: 1.5px solid var(--pink-soft);
-      color: var(--pink-deep);
+      border: 1.5px solid var(--brand-pink-soft);
+      color: var(--brand-pink);
       padding: 11px 18px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(249, 168, 212, 0.2);
+      box-shadow: 0 10px 25px rgba(233, 52, 97, 0.14);
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
@@ -349,9 +375,14 @@
 <body>
   <div class="app-container">
     <header>
-      <div class="title-group">
-        <h1>64×64 Photo Mosaic</h1>
-        <p>실시간 협동 타일 보드 (4,096칸)</p>
+      <div class="brand-wrap">
+        <div class="brand-logo">
+          <img src="icon.png" alt="로고" onerror="this.style.display='none'" />
+        </div>
+        <div class="title-group">
+          <h1>64×64 Photo Mosaic</h1>
+          <p>실시간 협동 타일 보드 (4,096칸)</p>
+        </div>
       </div>
       <div class="status-badge" id="serverBadge">
         <span class="status-dot"></span>
@@ -367,7 +398,7 @@
           <span id="loadingText">타일 매칭 계산 중...</span>
         </div>
         <div class="canvas-actions">
-          <button class="icon-btn" onclick="manualRefresh()" title="새로고침">↻ 새로고침</button>
+          <button class="icon-btn blue-accent" onclick="manualRefresh()" title="새로고침">↻ 새로고침</button>
           <button class="icon-btn" onclick="downloadMosaic()" title="이미지 저장">↓ 저장</button>
         </div>
       </div>
@@ -410,7 +441,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // 배포된 Railway 백엔드 API 주소
     const API_BASE_URL = "https://photo-photo.up.railway.app";
 
     let isBusy = false;
@@ -556,7 +586,6 @@
       }
     }
 
-    // 초기 로드 및 4초 주기 자동 동기화
     fetchStatus(true);
     setInterval(() => {
       if (!isBusy && !document.hidden) {
