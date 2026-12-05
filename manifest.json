@@ -1,0 +1,16 @@
+{
+  "name": "64×64 실시간 포토 모자이크",
+  "short_name": "포토모자이크",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f9a8d4",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
