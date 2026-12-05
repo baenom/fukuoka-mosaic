@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>64×64 실시간 포토 모자이크</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fffbfc;
+      --surface-border: #fdf2f8;
+      --text-primary: #374151;
+      --text-secondary: #8b95a5;
+      --pink-primary: #f9a8d4;
+      --pink-soft: #fce7f3;
+      --pink-tint: #fff5f9;
+      --pink-deep: #e879a9;
+      --danger: #f43f5e;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 24px);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 헤더 */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 0;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #1f2937;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--pink-tint);
+      border: 1px solid var(--pink-soft);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: background 0.3s;
+    }
+
+    .status-badge.online .status-dot {
+      background: var(--pink-primary);
+      box-shadow: 0 0 8px rgba(249, 168, 212, 0.75);
+    }
+
+    .status-badge.online {
+      color: var(--pink-deep);
+    }
+
+    /* 카드 공통 */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--pink-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(249, 168, 212, 0.08);
+    }
+
+    /* 모자이크 캔버스 뷰어 */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--pink-soft);
+    }
+
+    .canvas-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+
+    .canvas-actions {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      color: var(--pink-deep);
+      border: 1px solid var(--pink-soft);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(249, 168, 212, 0.14);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 진행률 및 통계 */
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 14px;
+      margin-bottom: 8px;
+    }
+
+    .stats-main {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--pink-deep);
+    }
+
+    .stats-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--pink-tint);
+      border: 1px solid var(--pink-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fce7f3, #f9a8d4);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 액션 버튼 영역 */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #fbcfe8, #f9a8d4);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(219, 39, 119, 0.18);
+      box-shadow: 0 6px 18px rgba(249, 168, 212, 0.3);
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--pink-tint);
+      color: var(--pink-deep);
+      border: 1px solid var(--pink-soft);
+      font-size: 13px;
+      padding: 13px 12px;
+    }
+
+    .btn-danger {
+      background: #fff5f7;
+      color: var(--danger);
+      border: 1px solid #ffe4e8;
+      font-size: 13px;
+      padding: 13px 12px;
+    }
+
+    /* 슬롯 설정 바 */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid var(--pink-soft);
+      border-radius: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .setting-row select {
+      background: var(--pink-tint);
+      color: var(--pink-deep);
+      border: 1px solid var(--pink-soft);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* 로딩 오버레이 */
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--pink-deep);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--pink-soft);
+      border-top-color: var(--pink-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #ffffff;
+      border: 1.5px solid var(--pink-soft);
+      color: var(--pink-deep);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(249, 168, 212, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="title-group">
+        <h1>64×64 Photo Mosaic</h1>
+        <p>실시간 협동 타일 보드 (4,096칸)</p>
+      </div>
+      <div class="status-badge" id="serverBadge">
+        <span class="status-dot"></span>
+        <span id="serverBadgeText">연결 확인 중</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="canvas-wrapper">
+        <img id="mosaicImg" alt="64x64 실시간 모자이크" />
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <span id="loadingText">타일 매칭 계산 중...</span>
+        </div>
+        <div class="canvas-actions">
+          <button class="icon-btn" onclick="manualRefresh()" title="새로고침">↻ 새로고침</button>
+          <button class="icon-btn" onclick="downloadMosaic()" title="이미지 저장">↓ 저장</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <span class="stats-main" id="completionText">0.0% 완성</span>
+        <span class="stats-sub" id="detailStats">0장 · 0 / 4,096칸</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+    </section>
+
+    <section class="card controls">
+      <label class="btn btn-primary" id="uploadLabel">
+        <span>＋ 사진 추가 업로드 (다중 선택)</span>
+        <input type="file" id="photoInput" accept="image/*" multiple onchange="handleUploadPhotos()" />
+      </label>
+
+      <div class="setting-row">
+        <span>사진 1장당 채울 칸 수</span>
+        <select id="slotsSelect">
+          <option value="1">1칸 (4,096장 목표)</option>
+          <option value="8">8칸 (512장 목표)</option>
+          <option value="16" selected>16칸 (256장 목표)</option>
+          <option value="32">32칸 (128장 목표)</option>
+        </select>
+      </div>
+
+      <div class="secondary-row">
+        <label class="btn btn-secondary">
+          <span>목표 이미지 변경</span>
+          <input type="file" id="targetInput" accept="image/*" onchange="handleSetTarget()" />
+        </label>
+        <button class="btn btn-danger" onclick="handleReset()">보드 초기화</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 배포된 Railway 백엔드 API 주소
+    const API_BASE_URL = "https://photo-photo.up.railway.app";
+
+    let isBusy = false;
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function setLoading(active, text = "처리 중...") {
+      isBusy = active;
+      const overlay = document.getElementById("loadingOverlay");
+      document.getElementById("loadingText").textContent = text;
+      overlay.classList.toggle("active", active);
+    }
+
+    async function fetchStatus(forceImageReload = true) {
+      const badge = document.getElementById("serverBadge");
+      const badgeText = document.getElementById("serverBadgeText");
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/status`, { cache: "no-store" });
+        if (!res.ok) throw new Error("서버 응답 오류");
+        const data = await res.json();
+
+        badge.classList.add("online");
+        badgeText.textContent = "실시간 동기화 중";
+
+        document.getElementById("completionText").textContent = `${data.completion_rate.toFixed(1)}% 완성`;
+        document.getElementById("detailStats").textContent =
+          `${data.total_photos}장 · ${data.filled_cells.toLocaleString()} / ${data.total_cells.toLocaleString()}칸`;
+        document.getElementById("progressBar").style.width = `${Math.min(100, data.completion_rate)}%`;
+
+        if (forceImageReload) {
+          document.getElementById("mosaicImg").src = `${API_BASE_URL}/api/mosaic.png?t=${Date.now()}`;
+        }
+      } catch (err) {
+        badge.classList.remove("online");
+        badgeText.textContent = "연결 끊김";
+      }
+    }
+
+    async function handleUploadPhotos() {
+      const input = document.getElementById("photoInput");
+      if (!input.files || input.files.length === 0 || isBusy) return;
+
+      const fileCount = input.files.length;
+      const slots = document.getElementById("slotsSelect").value;
+      const formData = new FormData();
+
+      for (const file of input.files) {
+        formData.append("files", file);
+      }
+      formData.append("slots_per_photo", slots);
+
+      setLoading(true, `${fileCount}장 색상 분석 및 배치 중...`);
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/upload`, {
+          method: "POST",
+          body: formData
+        });
+        if (!res.ok) throw new Error("업로드 실패");
+        const data = await res.json();
+        showToast(data.message || `${fileCount}장 반영 완료`);
+        await fetchStatus(true);
+      } catch (err) {
+        showToast("업로드 중 오류가 발생했습니다.");
+      } finally {
+        input.value = "";
+        setLoading(false);
+      }
+    }
+
+    async function handleSetTarget() {
+      const input = document.getElementById("targetInput");
+      if (!input.files || input.files.length === 0 || isBusy) return;
+
+      const slots = document.getElementById("slotsSelect").value;
+      const formData = new FormData();
+      formData.append("file", input.files[0]);
+      formData.append("slots_per_photo", slots);
+
+      setLoading(true, "새 목표 이미지 적용 및 재배치 중...");
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/target`, {
+          method: "POST",
+          body: formData
+        });
+        if (!res.ok) throw new Error("타겟 변경 실패");
+        const data = await res.json();
+        showToast(data.message || "목표 이미지가 변경되었습니다.");
+        await fetchStatus(true);
+      } catch (err) {
+        showToast("목표 이미지 변경에 실패했습니다.");
+      } finally {
+        input.value = "";
+        setLoading(false);
+      }
+    }
+
+    async function handleReset() {
+      if (isBusy) return;
+      if (!confirm("업로드된 모든 사진과 모자이크 칸을 초기화할까요?\n(목표 이미지는 유지됩니다)")) return;
+
+      setLoading(true, "보드 초기화 중...");
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/reset`, { method: "POST" });
+        if (!res.ok) throw new Error("초기화 실패");
+        const data = await res.json();
+        showToast(data.message || "초기화되었습니다.");
+        await fetchStatus(true);
+      } catch (err) {
+        showToast("초기화 중 오류가 발생했습니다.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function manualRefresh() {
+      await fetchStatus(true);
+      showToast("최신 상태로 새로고침했습니다.");
+    }
+
+    async function downloadMosaic() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/mosaic.png?t=${Date.now()}`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `mosaic_64x64_${new Date().toISOString().slice(0, 10)}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("모자이크 이미지가 저장되었습니다.");
+      } catch (err) {
+        showToast("이미지 저장에 실패했습니다.");
+      }
+    }
+
+    // 초기 로드 및 4초 주기 자동 동기화
+    fetchStatus(true);
+    setInterval(() => {
+      if (!isBusy && !document.hidden) {
+        fetchStatus(true);
+      }
+    }, 4000);
+  </script>
+</body>
+</html>
