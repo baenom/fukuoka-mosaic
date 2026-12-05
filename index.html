@@ -14,18 +14,18 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #fffbfc;
-      --surface-border: #fce7f0;
-      --text-primary: #1e2430;
-      --text-secondary: #7b8494;
-      /* 로고 컬러 팔레트 (#e93461 마젠타 핑크 + #56adf0 스카이 블루 + #6a287e 겹침 퍼플) */
+      --surface: #ffffff;
+      --border-light: #e5e7eb;
+      --text-primary: #18181b;
+      --text-secondary: #71717a;
       --brand-pink: #e93461;
-      --brand-pink-soft: #fde8ef;
-      --brand-pink-tint: #fff4f8;
+      --brand-pink-bg: #fff1f5;
+      --brand-pink-border: #fad1dc;
       --brand-blue: #56adf0;
-      --brand-blue-soft: #e3f3fe;
+      --brand-blue-bg: #f0f8ff;
+      --brand-blue-border: #cce7fc;
       --brand-purple: #6a287e;
-      --radius: 20px;
+      --radius: 18px;
     }
 
     * {
@@ -71,11 +71,10 @@
       height: 40px;
       border-radius: 12px;
       background: #ffffff;
-      border: 1.5px solid var(--brand-pink-soft);
+      border: 1.5px solid var(--border-light);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(233, 52, 97, 0.08);
       flex-shrink: 0;
     }
 
@@ -90,7 +89,7 @@
       font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: #161b26;
+      color: var(--text-primary);
     }
 
     .title-group p {
@@ -105,11 +104,11 @@
       gap: 6px;
       padding: 6px 11px;
       border-radius: 999px;
-      background: var(--brand-blue-soft);
-      border: 1px solid #cde8fc;
+      background: var(--brand-blue-bg);
+      border: 1px solid var(--brand-blue-border);
       font-size: 11px;
       font-weight: 600;
-      color: #2b7cb8;
+      color: #2573b0;
       white-space: nowrap;
     }
 
@@ -117,22 +116,19 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #94a3b8;
-      transition: background 0.3s;
+      background: #a1a1aa;
     }
 
     .status-badge.online .status-dot {
       background: var(--brand-blue);
-      box-shadow: 0 0 8px rgba(86, 173, 240, 0.75);
     }
 
-    /* 카드 공통 */
+    /* 카드 공통 (그림자·빛나는 효과 제거) */
     .card {
       background: var(--surface);
-      border: 1.5px solid var(--brand-pink-soft);
+      border: 1.5px solid var(--border-light);
       border-radius: var(--radius);
       padding: 16px;
-      box-shadow: 0 10px 28px rgba(233, 52, 97, 0.06);
     }
 
     /* 모자이크 캔버스 뷰어 */
@@ -141,9 +137,9 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       background: #ffffff;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
-      border: 1px solid var(--brand-pink-soft);
+      border: 1px solid var(--border-light);
     }
 
     .canvas-wrapper img {
@@ -151,7 +147,6 @@
       height: 100%;
       object-fit: contain;
       display: block;
-      transition: opacity 0.25s ease;
     }
 
     .canvas-actions {
@@ -163,10 +158,9 @@
     }
 
     .icon-btn {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
+      background: #ffffff;
       color: var(--brand-pink);
-      border: 1px solid var(--brand-pink-soft);
+      border: 1px solid var(--brand-pink-border);
       border-radius: 10px;
       padding: 7px 11px;
       font-size: 12px;
@@ -175,16 +169,15 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 2px 8px rgba(233, 52, 97, 0.1);
     }
 
     .icon-btn.blue-accent {
-      color: #2b7cb8;
-      border-color: #cde8fc;
+      color: #2573b0;
+      border-color: var(--brand-blue-border);
     }
 
     .icon-btn:active {
-      transform: scale(0.96);
+      background: #f4f4f5;
     }
 
     /* 진행률 및 통계 */
@@ -210,8 +203,7 @@
     .progress-track {
       width: 100%;
       height: 10px;
-      background: var(--brand-pink-tint);
-      border: 1px solid var(--brand-pink-soft);
+      background: #f4f4f5;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -219,9 +211,9 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--brand-pink) 0%, var(--brand-purple) 62%, var(--brand-blue) 100%);
+      background: var(--brand-pink);
       border-radius: 999px;
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.35s ease;
     }
 
     /* 액션 버튼 영역 */
@@ -243,7 +235,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.12s ease, opacity 0.2s ease;
+      transition: transform 0.1s ease;
     }
 
     .btn:active {
@@ -256,9 +248,8 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #f2527a 0%, var(--brand-pink) 100%);
+      background: var(--brand-pink);
       color: #ffffff;
-      box-shadow: 0 6px 18px rgba(233, 52, 97, 0.24);
     }
 
     .secondary-row {
@@ -268,17 +259,17 @@
     }
 
     .btn-secondary {
-      background: var(--brand-blue-soft);
-      color: #246fa6;
-      border: 1px solid #cde8fc;
+      background: var(--brand-blue-bg);
+      color: #2573b0;
+      border: 1px solid var(--brand-blue-border);
       font-size: 13px;
       padding: 13px 12px;
     }
 
     .btn-danger {
-      background: var(--brand-pink-tint);
+      background: var(--brand-pink-bg);
       color: var(--brand-pink);
-      border: 1px solid var(--brand-pink-soft);
+      border: 1px solid var(--brand-pink-border);
       font-size: 13px;
       padding: 13px 12px;
     }
@@ -289,17 +280,17 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 14px;
-      background: #ffffff;
-      border: 1px solid var(--brand-pink-soft);
+      background: #fafafa;
+      border: 1px solid var(--border-light);
       border-radius: 12px;
       font-size: 13px;
       color: var(--text-secondary);
     }
 
     .setting-row select {
-      background: var(--brand-pink-tint);
-      color: var(--brand-pink);
-      border: 1px solid var(--brand-pink-soft);
+      background: #ffffff;
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 13px;
@@ -315,8 +306,7 @@
     .loading-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(4px);
+      background: #ffffff;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -334,7 +324,7 @@
     .spinner {
       width: 28px;
       height: 28px;
-      border: 3px solid var(--brand-blue-soft);
+      border: 3px solid #f4f4f5;
       border-top-color: var(--brand-pink);
       border-right-color: var(--brand-blue);
       border-radius: 50%;
@@ -351,17 +341,15 @@
       bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #ffffff;
-      border: 1.5px solid var(--brand-pink-soft);
-      color: var(--brand-pink);
+      background: #18181b;
+      color: #ffffff;
       padding: 11px 18px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(233, 52, 97, 0.14);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
       white-space: nowrap;
       z-index: 100;
     }
@@ -377,7 +365,7 @@
     <header>
       <div class="brand-wrap">
         <div class="brand-logo">
-          <img src="icon.png" alt="로고" onerror="this.style.display='none'" />
+          <img src="IMG_2810.png" alt="로고" onerror="this.style.display='none'" />
         </div>
         <div class="title-group">
           <h1>64×64 Photo Mosaic</h1>
