@@ -1,6 +1,6 @@
 {
-  "name": "64×64 실시간 포토 모자이크",
-  "short_name": "포토모자이크",
+  "name": "조각조각",
+  "short_name": "조각조각",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#ffffff",
